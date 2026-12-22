@@ -1,0 +1,12 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# Static site: a single HTML file with no dependencies and no build step,
+# so there is no build command and the repository root is published as is.
+[build]
+  publish = "."
+
+# The app lives in kodein.html and there is no index.html, so serve it at "/".
+[[redirects]]
+  from = "/"
+  to = "/kodein.html"
+  status = 200
