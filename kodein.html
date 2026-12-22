@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HallBite – Your Mess, Your Voice, Your Choice! | IIT Kharagpur</title>
+
+  <!-- Inline SVG Favicon (prevents favicon.ico 404 in browser console) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23EA580C'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34' font-family='Arial,sans-serif' font-weight='700' fill='%23ffffff'%3EH%3C/text%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#FFF7ED',
+              100: '#FFEDD5',
+              200: '#FED7AA',
+              400: '#FB923C',
+              500: '#F97316',
+              600: '#EA580C',
+              700: '#C2410C'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FAFAF8;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeSlideUp 0.25s ease-out both;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand Logo -->
+      <button type="button" class="flex items-center gap-2 sm:gap-3 text-left shrink-0 cursor-pointer" onclick="handleLogoClick()" aria-label="Go to HallBite home">
+        <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white shadow-md shadow-orange-500/25 shrink-0">
+          <i data-lucide="utensils-crossed" class="w-5 h-5"></i>
+        </span>
+        <span class="block leading-tight">
+          <span class="flex items-center gap-1.5">
+            <span class="font-display font-extrabold text-base sm:text-xl tracking-tight text-slate-900">Hall<span class="text-orange-600">Bite</span></span>
+            <span id="role-badge-header" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-100 text-orange-700">Student Portal</span>
+          </span>
+          <span id="header-hall-subtitle" class="hidden sm:block text-xs text-slate-500 font-medium truncate max-w-[180px] md:max-w-none">SNVH Hall • IIT Kharagpur</span>
+        </span>
+      </button>
+
+      <!-- Right Controls: Hall Selector + Role Switcher -->
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <!-- Multi-Hall Selector -->
+        <div class="relative flex items-center">
+          <i data-lucide="building-2" class="w-3.5 h-3.5 text-orange-600 absolute left-2.5 pointer-events-none"></i>
+          <select id="hall-selector" onchange="switchHall(this.value)" aria-label="Select IIT Kharagpur Hall"
+            class="pl-7 sm:pl-8 pr-5 sm:pr-6 py-1.5 sm:py-2 rounded-xl bg-orange-50/80 hover:bg-orange-100/80 border border-orange-200 text-slate-800 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-orange-500/25 cursor-pointer transition max-w-[110px] sm:max-w-none">
+            <option value="snvh" selected>SNVH Hall (Pilot)</option>
+          </select>
+        </div>
+
+        <div class="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-medium">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-orange-500"></i>
+          <span id="header-day-indicator">Monday</span>
+        </div>
+
+        <!-- Role Enrollment / Switcher -->
+        <div role="group" aria-label="Switch between Student and Admin portals" class="inline-flex items-center p-0.5 rounded-xl bg-slate-100 border border-slate-200 shrink-0">
+          <button type="button" id="role-btn-student" onclick="setRole('student')"
+            class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-orange-600 text-white shadow-sm">
+            Student
+          </button>
+          <button type="button" id="role-btn-admin" onclick="setRole('admin')"
+            class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+            Admin
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div class="flex-1 max-w-7xl w-full mx-auto flex flex-col lg:flex-row">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="hidden lg:flex flex-col w-64 shrink-0 border-r border-slate-200/80 bg-white/60 p-4 sticky top-16 h-[calc(100vh-4rem)] justify-between">
+      <nav aria-label="Sidebar navigation" class="space-y-1.5" id="desktop-nav"></nav>
+
+      <div class="space-y-3">
+        <div id="sidebar-extra-actions"></div>
+        <div class="p-3.5 rounded-2xl bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-100">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-xs font-bold text-slate-800">Live Sync Active</span>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-relaxed">
+            Student Portal &amp; Admin Dashboard sync live via <code class="text-orange-700 font-semibold">localStorage</code> (even across two tabs).
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main id="app-content" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-10"></main>
+  </div>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav id="mobile-nav" aria-label="Mobile navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.04)]"></nav>
+
+  <!-- ==================== MODAL CONTAINER ==================== -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4" onclick="closeModal(event)">
+    <div id="modal-box" role="dialog" aria-modal="true" class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-fade-in" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" aria-live="polite" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /* =========================================================================
+       1. CONSTANTS, MULTI-HALL REGISTRY & DEFAULT DEMO DATA
+       ========================================================================= */
+    const SELECTED_HALL_KEY = 'hallbite_v2_selected_hall';
+    const ROLE_STORAGE_KEY = 'hallbite_v2_role';
+    const STORAGE_KEY_PREFIX = 'hallbite_v2_';
+
+    const HALLS = [
+      { id: 'snvh',  name: 'SNVH Hall',  shortName: 'SNVH',  fullName: 'Sister Nivedita Hall of Residence', badge: 'Pilot' },
+      { id: 'lbs',   name: 'LBS Hall',   shortName: 'LBS',   fullName: 'Lal Bahadur Shastri Hall of Residence', badge: '' },
+      { id: 'mmm',   name: 'MMM Hall',   shortName: 'MMM',   fullName: 'Madan Mohan Malaviya Hall of Residence', badge: '' },
+      { id: 'rk',    name: 'RK Hall',    shortName: 'RK',    fullName: 'Radhakrishnan Hall of Residence', badge: '' },
+      { id: 'rp',    name: 'RP Hall',    shortName: 'RP',    fullName: 'Rajendra Prasad Hall of Residence', badge: '' },
+      { id: 'patel', name: 'Patel Hall', shortName: 'Patel', fullName: 'Patel Hall of Residence', badge: '' },
+      { id: 'azad',  name: 'Azad Hall',  shortName: 'Azad',  fullName: 'Azad Hall of Residence', badge: '' },
+      { id: 'ms',    name: 'MS Hall',    shortName: 'MS',    fullName: 'Meghnad Saha Hall of Residence', badge: '' },
+      { id: 'mt',    name: 'MT Hall',    shortName: 'MT',    fullName: 'Mother Teresa Hall of Residence', badge: '' }
+    ];
+
+    const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const MEALS = ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
+    const MEAL_TIMINGS = {
+      'Breakfast': '7:30 AM – 9:30 AM',
+      'Lunch': '12:30 PM – 2:30 PM',
+      'Snacks': '5:00 PM – 6:30 PM',
+      'Dinner': '7:30 PM – 9:30 PM'
+    };
+    const FOOD_TYPES = ['Vegetarian', 'Non-Vegetarian', 'Special', 'Desserts'];
+    const FEEDBACK_CATEGORIES = [
+      'Food Quality',
+      'Variety & Menu',
+      'Hygiene & Cleanliness',
+      'Taste & Seasoning',
+      'Portion & Timings',
+      'Special Meal Request',
+      'Other'
+    ];
+
+    const IMAGE_PRESETS = [
+      { label: 'Paratha / Roti', url: 'https://images.unsplash.com/photo-1626074353765-517a681e40be?auto=format&fit=crop&w=600&q=80' },
+      { label: 'Curry & Rice',   url: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=600&q=80' },
+      { label: 'Snacks / Chai',  url: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80' },
+      { label: 'Paneer Dish',    url: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=600&q=80' },
+      { label: 'Pasta',          url: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=600&q=80' },
+      { label: 'Biryani',        url: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=80' }
+    ];
+
+    function getDefaultData() {
+      return {
+        dishes: [
+          // MONDAY
+          {
+            id: 'd-mon-1', name: 'Aloo Paratha & Curd', day: 'Monday', meal: 'Breakfast', type: 'Vegetarian',
+            description: 'Hot tandoori stuffed potato parathas served with fresh dahi, butter, and mango pickle.',
+            image: IMAGE_PRESETS[0].url, emoji: '🫓', isSpecial: false, ratingSum: 138, ratingCount: 31
+          },
+          {
+            id: 'd-mon-2', name: 'Rajma Chawal & Jeera Aloo', day: 'Monday', meal: 'Lunch', type: 'Vegetarian',
+            description: 'Slow-cooked Punjabi red kidney beans with steamed basmati rice, boondi raita, and salad.',
+            image: IMAGE_PRESETS[1].url, emoji: '🍛', isSpecial: false, ratingSum: 119, ratingCount: 28
+          },
+          {
+            id: 'd-mon-3', name: 'Samosa & Masala Chai', day: 'Monday', meal: 'Snacks', type: 'Vegetarian',
+            description: 'Crispy golden samosas with tamarind and mint chutney paired with hot adrak-elaichi chai.',
+            image: IMAGE_PRESETS[2].url, emoji: '🥟', isSpecial: true, ratingSum: 168, ratingCount: 36
+          },
+          {
+            id: 'd-mon-4', name: 'Kadhai Chicken & Butter Roti', day: 'Monday', meal: 'Dinner', type: 'Non-Vegetarian',
+            description: "Spicy capsicum-onion chicken masala cooked in SNVH Hall's signature spice blend with hot rotis.",
+            image: IMAGE_PRESETS[3].url, emoji: '🍗', isSpecial: true, ratingSum: 175, ratingCount: 38
+          },
+
+          // TUESDAY
+          {
+            id: 'd-tue-1', name: 'Masala Dosa & Sambar', day: 'Tuesday', meal: 'Breakfast', type: 'Vegetarian',
+            description: 'Crisp fermented crepe filled with spiced potato masala, coconut chutney, and tangy sambar.',
+            image: IMAGE_PRESETS[0].url, emoji: '🥞', isSpecial: false, ratingSum: 152, ratingCount: 34
+          },
+          {
+            id: 'd-tue-2', name: 'Dal Tadka & Aloo Gobhi', day: 'Tuesday', meal: 'Lunch', type: 'Vegetarian',
+            description: 'Tempered yellow lentils with roasted cumin, dry aloo gobhi, phulkas, and steamed rice.',
+            image: IMAGE_PRESETS[1].url, emoji: '🍲', isSpecial: false, ratingSum: 92, ratingCount: 26
+          },
+          {
+            id: 'd-tue-3', name: 'White Sauce Pasta & Garlic Bread', day: 'Tuesday', meal: 'Snacks', type: 'Special',
+            description: 'Creamy herb penne pasta tossed with sweet corn, bell peppers, oregano, and toasted garlic bread.',
+            image: IMAGE_PRESETS[4].url, emoji: '🍝', isSpecial: true, ratingSum: 184, ratingCount: 39
+          },
+          {
+            id: 'd-tue-4', name: 'Paneer Butter Masala & Pulao', day: 'Tuesday', meal: 'Dinner', type: 'Vegetarian',
+            description: 'Rich tomato-cashew gravy with soft paneer cubes paired with mild jeera pulao and naan.',
+            image: IMAGE_PRESETS[3].url, emoji: '🧀', isSpecial: false, ratingSum: 146, ratingCount: 33
+          },
+
+          // WEDNESDAY
+          {
+            id: 'd-wed-1', name: 'Poha, Jalebi & Tea', day: 'Wednesday', meal: 'Breakfast', type: 'Vegetarian',
+            description: 'Flattened rice tossed with peanuts, curry leaves, and sev, served with hot crisp jalebis.',
+            image: IMAGE_PRESETS[2].url, emoji: '🍚', isSpecial: false, ratingSum: 121, ratingCount: 29
+          },
+          {
+            id: 'd-wed-2', name: 'Fish Curry & Steamed Rice', day: 'Wednesday', meal: 'Lunch', type: 'Non-Vegetarian',
+            description: 'Traditional mustard-infused rohu fish curry served with white rice and lentil dal.',
+            image: IMAGE_PRESETS[1].url, emoji: '🐟', isSpecial: false, ratingSum: 108, ratingCount: 27
+          },
+          {
+            id: 'd-wed-3', name: 'Veg Chowmein & Tomato Sauce', day: 'Wednesday', meal: 'Snacks', type: 'Vegetarian',
+            description: 'Wok-tossed street-style noodles with cabbage, carrots, spring onions, and soy chili glaze.',
+            image: IMAGE_PRESETS[4].url, emoji: '🍜', isSpecial: false, ratingSum: 114, ratingCount: 28
+          },
+          {
+            id: 'd-wed-4', name: 'Gulab Jamun & Shahi Paneer', day: 'Wednesday', meal: 'Dinner', type: 'Desserts',
+            description: "Warm cardamom syrup gulab jamuns served alongside SNVH Hall's creamy shahi paneer.",
+            image: '', emoji: '🍮', isSpecial: true, ratingSum: 170, ratingCount: 36
+          },
+
+          // THURSDAY
+          {
+            id: 'd-thu-1', name: 'Idli Vada & Coconut Chutney', day: 'Thursday', meal: 'Breakfast', type: 'Vegetarian',
+            description: 'Steamed fluffy idlis and crispy medu vadas served hot with fresh chutney and sambar.',
+            image: IMAGE_PRESETS[0].url, emoji: '🍘', isSpecial: false, ratingSum: 116, ratingCount: 28
+          },
+          {
+            id: 'd-thu-2', name: 'Kadhi Pakora & Rice', day: 'Thursday', meal: 'Lunch', type: 'Vegetarian',
+            description: 'Tangy yogurt gram-flour kadhi with onion fritters, jeera rice, and roasted papad.',
+            image: IMAGE_PRESETS[1].url, emoji: '🍛', isSpecial: false, ratingSum: 76, ratingCount: 27
+          },
+          {
+            id: 'd-thu-3', name: 'Bread Pakora & Coffee', day: 'Thursday', meal: 'Snacks', type: 'Vegetarian',
+            description: 'Stuffed potato bread fritters fried golden and paired with hot filter coffee.',
+            image: IMAGE_PRESETS[2].url, emoji: '🥪', isSpecial: false, ratingSum: 104, ratingCount: 26
+          },
+          {
+            id: 'd-thu-4', name: 'Mix Veg & Moong Dal Khichdi', day: 'Thursday', meal: 'Dinner', type: 'Vegetarian',
+            description: 'Light comfort khichdi topped with desi ghee served alongside dry seasonal vegetables.',
+            image: IMAGE_PRESETS[1].url, emoji: '🥘', isSpecial: false, ratingSum: 69, ratingCount: 26
+          },
+
+          // FRIDAY
+          {
+            id: 'd-fri-1', name: 'Puri Sabji & Halwa', day: 'Friday', meal: 'Breakfast', type: 'Vegetarian',
+            description: 'Puffed golden puris with hing-aloo curry and warm suji halwa on the side.',
+            image: IMAGE_PRESETS[0].url, emoji: '🫓', isSpecial: false, ratingSum: 141, ratingCount: 32
+          },
+          {
+            id: 'd-fri-2', name: 'Hyderabadi Chicken Biryani', day: 'Friday', meal: 'Lunch', type: 'Non-Vegetarian',
+            description: 'Slow-cooked aromatic basmati dum biryani layered with marinated chicken, mint, and raita.',
+            image: IMAGE_PRESETS[5].url, emoji: '🍚', isSpecial: true, ratingSum: 214, ratingCount: 44
+          },
+          {
+            id: 'd-fri-3', name: 'Veg Puff & Lemon Tea', day: 'Friday', meal: 'Snacks', type: 'Vegetarian',
+            description: 'Flaky bakery-style stuffed vegetable puffs served with refreshing spiced lemon tea.',
+            image: IMAGE_PRESETS[2].url, emoji: '🥐', isSpecial: false, ratingSum: 118, ratingCount: 27
+          },
+          {
+            id: 'd-fri-4', name: 'Veg Fried Rice & Manchurian', day: 'Friday', meal: 'Dinner', type: 'Special',
+            description: 'Indo-Chinese fried rice paired with crispy veg Manchurian balls in savory garlic sauce.',
+            image: IMAGE_PRESETS[5].url, emoji: '🥡', isSpecial: false, ratingSum: 158, ratingCount: 34
+          },
+
+          // SATURDAY
+          {
+            id: 'd-sat-1', name: 'Chole Bhature & Lassi', day: 'Saturday', meal: 'Breakfast', type: 'Special',
+            description: 'Fluffy bhaturas served with spicy Amritsari chole, pickled onions, and chilled sweet lassi.',
+            image: IMAGE_PRESETS[0].url, emoji: '🥘', isSpecial: true, ratingSum: 192, ratingCount: 41
+          },
+          {
+            id: 'd-sat-2', name: 'Dal Makhani & Jeera Rice', day: 'Saturday', meal: 'Lunch', type: 'Vegetarian',
+            description: 'Overnight-simmered creamy black lentils with fragrant cumin rice and green salad.',
+            image: IMAGE_PRESETS[1].url, emoji: '🍲', isSpecial: false, ratingSum: 138, ratingCount: 31
+          },
+          {
+            id: 'd-sat-3', name: 'Pani Puri & Masala Chai', day: 'Saturday', meal: 'Snacks', type: 'Vegetarian',
+            description: 'Crisp hollow puris with spicy mint water, boiled potato-chana filling, and sweet chutney.',
+            image: IMAGE_PRESETS[2].url, emoji: '🧆', isSpecial: false, ratingSum: 147, ratingCount: 32
+          },
+          {
+            id: 'd-sat-4', name: 'Kheer & Egg Curry Rice', day: 'Saturday', meal: 'Dinner', type: 'Desserts',
+            description: 'Chilled saffron-almond rice kheer paired with home-style spiced egg curry and rice.',
+            image: '', emoji: '🍨', isSpecial: false, ratingSum: 136, ratingCount: 31
+          },
+
+          // SUNDAY
+          {
+            id: 'd-sun-1', name: 'Stuffed Paneer Paratha', day: 'Sunday', meal: 'Breakfast', type: 'Vegetarian',
+            description: 'Generous spiced cottage-cheese parathas grilled with butter, served with curd and pickle.',
+            image: IMAGE_PRESETS[0].url, emoji: '🫓', isSpecial: false, ratingSum: 162, ratingCount: 35
+          },
+          {
+            id: 'd-sun-2', name: 'Special Mutton / Paneer Thali', day: 'Sunday', meal: 'Lunch', type: 'Special',
+            description: "SNVH Hall's grand Sunday feast featuring rich curry, pulao, butter naan, salad, and papad.",
+            image: IMAGE_PRESETS[5].url, emoji: '🍽️', isSpecial: true, ratingSum: 198, ratingCount: 42
+          },
+          {
+            id: 'd-sun-3', name: 'Chocolate Brownie & Cold Coffee', day: 'Sunday', meal: 'Snacks', type: 'Desserts',
+            description: 'Fudgy warm chocolate brownie paired with frothy chilled iced coffee.',
+            image: '', emoji: '🍫', isSpecial: false, ratingSum: 176, ratingCount: 38
+          },
+          {
+            id: 'd-sun-4', name: 'Creamy Pasta & Veg Soup', day: 'Sunday', meal: 'Dinner', type: 'Special',
+            description: 'Sunday night special pink-sauce pasta with chili flakes, herbs, and hot tomato soup.',
+            image: IMAGE_PRESETS[4].url, emoji: '🍝', isSpecial: true, ratingSum: 189, ratingCount: 40
+          }
+        ],
+
+        polls: [
+          {
+            id: 'p-1',
+            question: 'Next Sunday Grand Dinner – Pick the Special!',
+            active: true,
+            createdAt: '2 days ago',
+            options: [
+              { id: 'o-1', text: 'Hyderabadi Dum Biryani & Raita', votes: 68 },
+              { id: 'o-2', text: 'Chole Bhature & Gulab Jamun', votes: 54 },
+              { id: 'o-3', text: 'Paneer Tikka Masala & Garlic Naan', votes: 42 },
+              { id: 'o-4', text: 'South Indian Thali & Payasam', votes: 23 }
+            ]
+          },
+          {
+            id: 'p-2',
+            question: 'Which evening snack should replace Thursday Snacks?',
+            active: true,
+            createdAt: '4 days ago',
+            options: [
+              { id: 'o-5', text: 'Cheese Grilled Sandwich & Cold Coffee', votes: 49 },
+              { id: 'o-6', text: 'Crispy Momos with Red Chutney', votes: 61 },
+              { id: 'o-7', text: 'Bread Pakora & Masala Chai', votes: 28 }
+            ]
+          }
+        ],
+
+        feedbacks: [
+          {
+            id: 'f-1',
+            category: 'Food Quality',
+            message: 'Friday Chicken Biryani was genuinely restaurant-grade this week! Please keep the same spice balance.',
+            author: 'Anonymous',
+            status: 'Resolved',
+            createdAt: 'Dec 21, 9:15 PM'
+          },
+          {
+            id: 'f-2',
+            category: 'Hygiene & Cleanliness',
+            message: 'The drinking water cooler near the east dining counter needs cleaning and filter servicing.',
+            author: 'Rohan M. (B-214)',
+            status: 'Reviewed',
+            createdAt: 'Dec 22, 1:40 PM'
+          },
+          {
+            id: 'f-3',
+            category: 'Variety & Menu',
+            message: 'Can we have White Sauce Pasta or Red Sauce Pasta once more on weekdays? Thursday dinner feels too bland.',
+            author: 'Anonymous',
+            status: 'Pending',
+            createdAt: 'Dec 22, 5:20 PM'
+          },
+          {
+            id: 'f-4',
+            category: 'Portion & Timings',
+            message: 'Evening samosa counter runs out by 5:50 PM for students coming back from late labs.',
+            author: 'Anonymous',
+            status: 'Pending',
+            createdAt: 'Dec 22, 6:05 PM'
+          }
+        ],
+
+        userRatings: {},   // { dishId: stars }
+        userPollVotes: {}  // { pollId: optionId }
+      };
+    }
+
+    function getDefaultDataForHall(hallId) {
+      const hallMeta = HALLS.find(h => h.id === hallId) || HALLS[0];
+      const base = getDefaultData();
+
+      base.dishes = base.dishes.map(d => ({
+        ...d,
+        description: d.description.replace(/SNVH Hall's/g, `${hallMeta.name}'s`)
+      }));
+
+      if (hallId === 'lbs') {
+        base.dishes = base.dishes.map(d => {
+          if (d.day === 'Monday' && d.meal === 'Dinner') {
+            return {
+              ...d,
+              name: 'Paneer Tikka Lababdar & Garlic Naan',
+              description: 'Char-grilled smoky paneer simmered in rich onion-tomato gravy with butter garlic naan.',
+              image: IMAGE_PRESETS[3].url,
+              isSpecial: true, ratingSum: 194, ratingCount: 41
+            };
+          }
+          if (d.day === 'Tuesday' && d.meal === 'Snacks') {
+            return {
+              ...d,
+              name: 'Red Sauce Arrabbiata Pasta',
+              description: 'Tangy roasted-tomato penne pasta tossed with olives, sweet corn, oregano, and chili flakes.',
+              image: IMAGE_PRESETS[4].url,
+              isSpecial: true, ratingSum: 188, ratingCount: 40
+            };
+          }
+          if (d.day === 'Friday' && d.meal === 'Lunch') {
+            return {
+              ...d,
+              name: 'Egg Dum Biryani & Mirchi Salan',
+              description: 'Fragrant saffron basmati rice layered with spiced boiled eggs and crispy birista onions.',
+              image: IMAGE_PRESETS[5].url,
+              isSpecial: true, ratingSum: 172, ratingCount: 37
+            };
+          }
+          if (d.day === 'Sunday' && d.meal === 'Dinner') {
+            return {
+              ...d,
+              name: 'Cheesy Baked Pasta & Soup',
+              description: 'Classic Sunday special baked white sauce penne pasta with herb garlic bread and hot tomato soup.',
+              image: IMAGE_PRESETS[4].url,
+              isSpecial: true, ratingSum: 210, ratingCount: 44
+            };
+          }
+          return d;
+        });
+
+        base.polls = [
+          {
+            id: 'p-lbs-1',
+            question: 'LBS Hall Grand Feast – Vote for the Main Course!',
+            active: true,
+            createdAt: '1 day ago',
+            options: [
+              { id: 'o-lbs-1', text: 'Mutton / Chicken Dum Biryani & Firni', votes: 92 },
+              { id: 'o-lbs-2', text: 'Kadhai Paneer, Butter Naan & Kheer', votes: 71 },
+              { id: 'o-lbs-3', text: 'Chole Bhature & Sweet Lassi', votes: 58 },
+              { id: 'o-lbs-4', text: 'Veg Fried Rice & Manchurian Gravy', votes: 44 }
+            ]
+          },
+          {
+            id: 'p-lbs-2',
+            question: 'Pick a new Sunday Breakfast special for LBS:',
+            active: true,
+            createdAt: '3 days ago',
+            options: [
+              { id: 'o-lbs-5', text: 'Ghee Roast Masala Dosa', votes: 84 },
+              { id: 'o-lbs-6', text: 'Stuffed Paneer Paratha & Curd', votes: 63 },
+              { id: 'o-lbs-7', text: 'Chole Kulche & Pickle', votes: 52 }
+            ]
+          }
+        ];
+
+        base.feedbacks = [
+          {
+            id: 'f-lbs-1',
+            category: 'Food Quality',
+            message: 'LBS Tuesday Red Sauce Pasta was awesome! Please keep the garlic bread crispier next time.',
+            author: 'Anonymous',
+            status: 'Reviewed',
+            createdAt: 'Dec 22, 6:10 PM'
+          },
+          {
+            id: 'f-lbs-2',
+            category: 'Portion & Timings',
+            message: 'Could dinner timing be extended by 15 minutes on lab report submission days?',
+            author: 'Arjun K. (C-302)',
+            status: 'Pending',
+            createdAt: 'Dec 22, 1:15 PM'
+          },
+          {
+            id: 'f-lbs-3',
+            category: 'Hygiene & Cleanliness',
+            message: 'Handwash dispensers near the north dining hall entrance are working well after the refill.',
+            author: 'Anonymous',
+            status: 'Resolved',
+            createdAt: 'Dec 21, 8:50 PM'
+          }
+        ];
+      } else if (hallId !== 'snvh') {
+        base.polls[0].question = `${hallMeta.name} Sunday Special – Pick the Highlight!`;
+        base.feedbacks.unshift({
+          id: `f-${hallId}-1`,
+          category: 'Special Meal Request',
+          message: `Welcome to ${hallMeta.name}'s HallBite board! Share suggestions for upcoming special dinners.`,
+          author: 'Mess Committee',
+          status: 'Reviewed',
+          createdAt: 'Today'
+        });
+      }
+
+      return base;
+    }
+
+    /* =========================================================================
+       2. SAFE STORAGE & PER-HALL STATE MANAGEMENT
+       ========================================================================= */
+    function safeStorageGet(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (err) {
+        showToast('Browser storage is unavailable or full. Changes will stay for this session.', 'error');
+      }
+    }
+
+    function isValidDb(obj) {
+      return Boolean(
+        obj &&
+        Array.isArray(obj.dishes) &&
+        Array.isArray(obj.polls) &&
+        Array.isArray(obj.feedbacks) &&
+        obj.userRatings && typeof obj.userRatings === 'object' &&
+        obj.userPollVotes && typeof obj.userPollVotes === 'object'
+      );
+    }
+
+    let currentHallId = safeStorageGet(SELECTED_HALL_KEY) || 'snvh';
+    if (!HALLS.some(h => h.id === currentHallId)) currentHallId = 'snvh';
+
+    function getCurrentHall() {
+      return HALLS.find(h => h.id === currentHallId) || HALLS[0];
+    }
+
+    function getHallStorageKey(hallId = currentHallId) {
+      return `${STORAGE_KEY_PREFIX}${hallId}`;
+    }
+
+    function loadState(hallId = currentHallId) {
+      const key = getHallStorageKey(hallId);
+      const raw = safeStorageGet(key);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (isValidDb(parsed)) return parsed;
+        } catch (err) {
+          // Fall through to restore default data
+        }
+      }
+      const def = getDefaultDataForHall(hallId);
+      safeStorageSet(key, JSON.stringify(def));
+      return def;
+    }
+
+    let db = loadState(currentHallId);
+
+    function saveState() {
+      safeStorageSet(getHallStorageKey(currentHallId), JSON.stringify(db));
+    }
+
+    function switchHall(hallId) {
+      if (!HALLS.some(h => h.id === hallId)) return;
+      currentHallId = hallId;
+      safeStorageSet(SELECTED_HALL_KEY, hallId);
+      db = loadState(hallId);
+      renderApp();
+      const hall = getCurrentHall();
+      showToast(`Switched to ${hall.name}${hall.badge ? ' (' + hall.badge + ')' : ''}`, 'info');
+    }
+
+    function getTodayName() {
+      const jsDay = new Date().getDay(); // 0=Sun, 1=Mon...
+      return jsDay === 0 ? 'Sunday' : DAYS[jsDay - 1];
+    }
+
+    function getCurrentMealSlot() {
+      const hr = new Date().getHours();
+      if (hr < 10) return 'Breakfast';
+      if (hr < 15) return 'Lunch';
+      if (hr < 19) return 'Snacks';
+      return 'Dinner';
+    }
+
+    const storedRole = safeStorageGet(ROLE_STORAGE_KEY);
+    const ui = {
+      role: storedRole === 'admin' ? 'admin' : 'student',
+      studentTab: 'home',       // 'home' | 'menu' | 'ratings' | 'community'
+      adminTab: 'overview',     // 'overview' | 'menu' | 'feedback' | 'polls'
+      homeMealTab: getCurrentMealSlot(),
+      menuSearch: '',
+      menuDay: getTodayName(),
+      menuMeal: 'All',
+      menuType: 'All',
+      ratingSort: 'highest',    // 'highest' | 'lowest' | 'most'
+      ratingMealFilter: 'All',
+      feedbackStatusFilter: 'All',
+      adminMenuDayFilter: 'All',
+      adminMenuSearch: '',
+      adminFeedbackStatus: 'All',
+      adminFeedbackCat: 'All'
+    };
+
+    /* =========================================================================
+       3. HELPERS & UI UTILITIES
+       ========================================================================= */
+    function refreshIcons(opts) {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons(opts);
+      }
+    }
+
+    function getAvgRating(dish) {
+      if (!dish.ratingCount) return 0;
+      return +(dish.ratingSum / dish.ratingCount).toFixed(1);
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getTypeBadge(type) {
+      const styles = {
+        'Vegetarian': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Non-Vegetarian': 'bg-rose-50 text-rose-700 border-rose-200',
+        'Special': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Desserts': 'bg-purple-50 text-purple-700 border-purple-200'
+      };
+      const dot = {
+        'Vegetarian': 'bg-emerald-500',
+        'Non-Vegetarian': 'bg-rose-500',
+        'Special': 'bg-amber-500',
+        'Desserts': 'bg-purple-500'
+      };
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${styles[type] || 'bg-slate-100 text-slate-700 border-slate-200'}">
+        <span class="w-1.5 h-1.5 rounded-full ${dot[type] || 'bg-slate-400'}"></span>
+        ${escapeHtml(type)}
+      </span>`;
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        'Pending': 'bg-amber-100 text-amber-800 border-amber-200',
+        'Reviewed': 'bg-blue-100 text-blue-800 border-blue-200',
+        'Resolved': 'bg-emerald-100 text-emerald-800 border-emerald-200'
+      };
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${map[status] || 'bg-slate-100 text-slate-700 border-slate-200'}">${escapeHtml(status)}</span>`;
+    }
+
+    function dishImageMarkup(dish, heightClass = 'h-40') {
+      const emoji = escapeHtml(dish.emoji || '🍽️');
+      if (dish.image) {
+        return `
+          <div class="relative ${heightClass} w-full overflow-hidden bg-gradient-to-br from-orange-100 to-amber-50">
+            <img src="${escapeHtml(dish.image)}" alt="${escapeHtml(dish.name)}"
+              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden w-full h-full flex items-center justify-center text-5xl bg-gradient-to-br from-orange-100 via-amber-50 to-orange-200">${emoji}</div>
+          </div>`;
+      }
+      return `<div class="${heightClass} w-full flex items-center justify-center text-5xl bg-gradient-to-br from-orange-100 via-amber-50 to-orange-200">${emoji}</div>`;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-slate-900 text-white'
+          : 'bg-emerald-600 text-white';
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium animate-fade-in ${colors}`;
+      el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      refreshIcons({ nodes: [el] });
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        el.style.transition = 'all 0.2s ease';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    function openModal(html) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = html;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      refreshIcons({ nodes: [box] });
+    }
+
+    function closeModal(e) {
+      if (e && e.target && e.target.id !== 'modal-backdrop') return;
+      forceCloseModal();
+    }
+
+    function forceCloseModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      if (!backdrop) return;
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    /* =========================================================================
+       4. NAVIGATION & ROLE SWITCHING
+       ========================================================================= */
+    const STUDENT_NAV = [
+      { id: 'home',      label: 'Home',                 icon: 'home' },
+      { id: 'menu',      label: 'Mess Menu',            icon: 'utensils' },
+      { id: 'ratings',   label: 'Food-O-Meter',         icon: 'star' },
+      { id: 'community', label: 'Community & Feedback', shortLabel: 'Community', icon: 'message-square-heart' }
+    ];
+
+    const ADMIN_NAV = [
+      { id: 'overview', label: 'Dashboard Stats',  shortLabel: 'Stats',    icon: 'bar-chart-3' },
+      { id: 'menu',     label: 'Menu Management',  shortLabel: 'Menu',     icon: 'clipboard-list' },
+      { id: 'feedback', label: 'Feedback Manager', shortLabel: 'Feedback', icon: 'inbox' },
+      { id: 'polls',    label: 'Poll Manager',     shortLabel: 'Polls',    icon: 'vote' }
+    ];
+
+    function setRole(role) {
+      if (role !== 'student' && role !== 'admin') return;
+      if (ui.role === role) return;
+      ui.role = role;
+      safeStorageSet(ROLE_STORAGE_KEY, role);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+      showToast(role === 'admin' ? 'Switched to Mess Admin Dashboard' : 'Switched to Student Portal', 'info');
+    }
+
+    function handleLogoClick() {
+      if (ui.role === 'student') ui.studentTab = 'home';
+      else ui.adminTab = 'overview';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function switchTab(tabId) {
+      if (ui.role === 'student') ui.studentTab = tabId;
+      else ui.adminTab = tabId;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function renderNavigation() {
+      const isStudent = ui.role === 'student';
+      const navItems = isStudent ? STUDENT_NAV : ADMIN_NAV;
+      const activeTab = isStudent ? ui.studentTab : ui.adminTab;
+      const hall = getCurrentHall();
+
+      const hallSelect = document.getElementById('hall-selector');
+      if (hallSelect) {
+        hallSelect.innerHTML = HALLS.map(h => `
+          <option value="${h.id}" ${h.id === currentHallId ? 'selected' : ''}>
+            ${escapeHtml(h.name)}${h.badge ? ` (${escapeHtml(h.badge)})` : ''}
+          </option>
+        `).join('');
+      }
+
+      const subtitle = document.getElementById('header-hall-subtitle');
+      if (subtitle) subtitle.textContent = `${hall.name} • IIT Kharagpur`;
+
+      const badge = document.getElementById('role-badge-header');
+      if (badge) {
+        badge.textContent = isStudent ? 'Student Portal' : 'Admin Mode';
+        badge.className = isStudent
+          ? 'hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-100 text-orange-700'
+          : 'hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-900 text-orange-400';
+      }
+
+      const studentBtn = document.getElementById('role-btn-student');
+      const adminBtn = document.getElementById('role-btn-admin');
+      if (studentBtn && adminBtn) {
+        studentBtn.className = isStudent
+          ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-orange-600 text-white shadow-sm'
+          : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+        adminBtn.className = !isStudent
+          ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-slate-900 text-orange-400 shadow-sm'
+          : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+      }
+
+      const dayInd = document.getElementById('header-day-indicator');
+      if (dayInd) dayInd.textContent = `${getTodayName()} • ${getCurrentMealSlot()}`;
+
+      const desktopNav = document.getElementById('desktop-nav');
+      if (desktopNav) {
+        desktopNav.innerHTML = `
+          <p class="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            ${escapeHtml(hall.shortName)} • ${isStudent ? 'Student' : 'Admin'}
+          </p>
+          ${navItems.map(item => {
+            const active = item.id === activeTab;
+            return `
+              <button type="button" onclick="switchTab('${item.id}')"
+                class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                  active
+                    ? 'bg-orange-600 text-white shadow-md shadow-orange-600/20'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }">
+                <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
+                <span>${item.label}</span>
+              </button>
+            `;
+          }).join('')}
+        `;
+      }
+
+      const extra = document.getElementById('sidebar-extra-actions');
+      if (extra) {
+        extra.innerHTML = !isStudent ? `
+          <button type="button" onclick="confirmResetDemoData()" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Reset ${escapeHtml(hall.shortName)} Data</span>
+          </button>
+        ` : '';
+      }
+
+      const mobileNav = document.getElementById('mobile-nav');
+      if (mobileNav) {
+        mobileNav.innerHTML = navItems.map(item => {
+          const active = item.id === activeTab;
+          return `
+            <button type="button" onclick="switchTab('${item.id}')"
+              class="flex flex-col items-center justify-center gap-1 py-1.5 px-3 rounded-xl transition-all ${
+                active ? 'text-orange-600 bg-orange-50' : 'text-slate-500'
+              }">
+              <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+              <span class="text-[10px] font-semibold">${item.shortLabel || item.label}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    /* =========================================================================
+       5. STUDENT PORTAL VIEWS
+       ========================================================================= */
+
+    // ---------- 5A. STUDENT HOME TAB ----------
+    function renderStudentHome() {
+      const hall = getCurrentHall();
+      const today = getTodayName();
+      const currentMeal = getCurrentMealSlot();
+      const todayDishes = db.dishes.filter(d => d.day === today);
+      const specialDish = todayDishes.find(d => d.isSpecial) || todayDishes[0] || db.dishes[0];
+
+      const topDishes = [...db.dishes]
+        .sort((a, b) => getAvgRating(b) - getAvgRating(a))
+        .slice(0, 3);
+
+      const activePoll = db.polls.find(p => p.active);
+      const quickMealDishes = todayDishes.filter(d => d.meal === ui.homeMealTab);
+
+      return `
+        <div class="space-y-7 animate-fade-in">
+          <!-- Welcome Hero Banner -->
+          <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-orange-950 text-white p-6 sm:p-8 shadow-xl">
+            <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-orange-500/20 blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="space-y-2.5 max-w-xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm text-orange-300 text-xs font-semibold">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  <span>${today} • Up next: ${currentMeal} (${MEAL_TIMINGS[currentMeal]})</span>
+                </div>
+                <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
+                  Welcome to ${escapeHtml(hall.name)} Mess 👋
+                </h1>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                  Explore today's ${escapeHtml(hall.fullName)} menu, rate dishes on the KGP Food-O-Meter, and vote on upcoming special meals.
+                </p>
+                <div class="flex flex-wrap gap-2.5 pt-2">
+                  <button type="button" onclick="switchTab('menu')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-semibold text-sm shadow-lg shadow-orange-500/25 transition">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                    <span>Explore Weekly Menu</span>
+                  </button>
+                  <button type="button" onclick="switchTab('community')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm backdrop-blur-sm transition">
+                    <i data-lucide="vote" class="w-4 h-4"></i>
+                    <span>Vote in Mess Poll</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Today's Special Spotlight Card -->
+              ${specialDish ? `
+                <div class="md:w-80 shrink-0 rounded-2xl bg-white text-slate-900 overflow-hidden shadow-2xl border border-white/10 group">
+                  <div class="relative">
+                    ${dishImageMarkup(specialDish, 'h-36')}
+                    <span class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold shadow-sm">
+                      <i data-lucide="flame" class="w-3 h-3"></i> TODAY'S SPECIAL
+                    </span>
+                    <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-900/80 text-amber-300 text-xs font-bold">
+                      ★ ${getAvgRating(specialDish)}
+                    </span>
+                  </div>
+                  <div class="p-4">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-orange-600">${escapeHtml(specialDish.meal)}</span>
+                      ${getTypeBadge(specialDish.type)}
+                    </div>
+                    <h3 class="font-display font-bold text-base text-slate-900 line-clamp-1">${escapeHtml(specialDish.name)}</h3>
+                    <p class="text-xs text-slate-500 line-clamp-2 mt-1">${escapeHtml(specialDish.description)}</p>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </section>
+
+          <!-- Quick Access: Today's Menu -->
+          <section class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div>
+                <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900">Today's Menu (${today})</h2>
+                <p class="text-xs text-slate-500">Quick preview by meal slot</p>
+              </div>
+              <button type="button" onclick="switchTab('menu')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-600 hover:text-orange-700">
+                <span>View Full Weekly Menu</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-4">
+              ${MEALS.map(m => `
+                <button type="button" onclick="ui.homeMealTab='${m}'; renderApp();"
+                  class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition ${
+                    ui.homeMealTab === m
+                      ? 'bg-orange-600 text-white shadow-sm'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }">
+                  ${m}
+                </button>
+              `).join('')}
+            </div>
+
+            ${quickMealDishes.length ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                ${quickMealDishes.map(d => `
+                  <div class="flex gap-3.5 p-3 rounded-2xl border border-slate-200/80 hover:border-orange-200 hover:shadow-sm transition bg-slate-50/50 group">
+                    <div class="w-24 h-24 rounded-xl overflow-hidden shrink-0">
+                      ${dishImageMarkup(d, 'h-24')}
+                    </div>
+                    <div class="flex-1 min-w-0 flex flex-col justify-between">
+                      <div>
+                        <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                          ${getTypeBadge(d.type)}
+                          ${d.isSpecial ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">★ Highlight</span>` : ''}
+                        </div>
+                        <h3 class="font-display font-bold text-sm sm:text-base text-slate-900 truncate">${escapeHtml(d.name)}</h3>
+                        <p class="text-xs text-slate-500 line-clamp-2 mt-0.5">${escapeHtml(d.description)}</p>
+                      </div>
+                      <div class="flex items-center justify-between pt-2">
+                        <span class="text-xs font-bold text-amber-600">★ ${getAvgRating(d)} <span class="text-slate-400 font-normal">(${d.ratingCount})</span></span>
+                        <button type="button" onclick="openRatingModal('${escapeHtml(d.id)}')" class="text-xs font-semibold text-orange-600 hover:underline">Rate Dish</button>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="text-center py-8 text-slate-400 text-sm">No dishes listed for ${today} ${ui.homeMealTab}.</div>
+            `}
+          </section>
+
+          <!-- Bottom Grid: Top-Rated Dishes + Ongoing Poll -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <section class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                    <i data-lucide="trophy" class="w-4 h-4"></i>
+                  </div>
+                  <h2 class="font-display text-lg font-bold">Top-Rated Dishes</h2>
+                </div>
+                <button type="button" onclick="switchTab('ratings')" class="text-xs font-semibold text-orange-600 hover:underline">Food-O-Meter →</button>
+              </div>
+
+              ${topDishes.length ? `
+                <div class="space-y-3">
+                  ${topDishes.map((d, idx) => `
+                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div class="w-8 h-8 rounded-full flex items-center justify-center font-display font-extrabold text-sm shrink-0 ${
+                        idx === 0 ? 'bg-amber-400 text-slate-950' : idx === 1 ? 'bg-slate-300 text-slate-800' : 'bg-orange-200 text-orange-900'
+                      }">#${idx + 1}</div>
+                      <div class="flex-1 min-w-0">
+                        <p class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(d.name)}</p>
+                        <p class="text-xs text-slate-500">${escapeHtml(d.day)} • ${escapeHtml(d.meal)}</p>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-bold text-xs border border-amber-200">
+                          ★ ${getAvgRating(d)}
+                        </span>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `<p class="text-sm text-slate-400 py-6 text-center">No dishes rated yet.</p>`}
+            </section>
+
+            <section class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center">
+                    <i data-lucide="vote" class="w-4 h-4"></i>
+                  </div>
+                  <h2 class="font-display text-lg font-bold">Ongoing Mess Poll</h2>
+                </div>
+                <button type="button" onclick="switchTab('community')" class="text-xs font-semibold text-orange-600 hover:underline">All Polls →</button>
+              </div>
+              ${activePoll ? renderPollCard(activePoll, true) : `<p class="text-sm text-slate-500 py-6 text-center">No active polls right now.</p>`}
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- 5B. STUDENT MESS MENU TAB ----------
+    function renderStudentMenu() {
+      const hall = getCurrentHall();
+      const query = ui.menuSearch.trim().toLowerCase();
+      const isSearching = query.length > 0;
+
+      const filtered = db.dishes.filter(d => {
+        const matchesQuery = !isSearching ||
+          d.name.toLowerCase().includes(query) ||
+          d.description.toLowerCase().includes(query) ||
+          d.type.toLowerCase().includes(query);
+        const matchesDay = ui.menuDay === 'All' || d.day === ui.menuDay;
+        const matchesMeal = ui.menuMeal === 'All' || d.meal === ui.menuMeal;
+        const matchesType = ui.menuType === 'All' || d.type === ui.menuType;
+        return matchesQuery && matchesDay && matchesMeal && matchesType;
+      });
+
+      return `
+        <div class="space-y-6 animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Mess Menu</h1>
+              <p class="text-sm text-slate-500">Search any dish across the entire week or browse day-by-day.</p>
+            </div>
+            <span class="text-xs font-semibold text-slate-500 bg-white px-3 py-1.5 rounded-full border border-slate-200 self-start sm:self-auto">
+              Showing ${filtered.length} of ${db.dishes.length} dishes
+            </span>
+          </div>
+
+          <!-- Smart Search & Multi-Filter Bar -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3.5">
+            <div class="relative">
+              <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="menu-search-input" type="text" value="${escapeHtml(ui.menuSearch)}"
+                oninput="handleMenuSearch(this.value)"
+                aria-label="Search dishes across the weekly menu"
+                placeholder="Search any dish across the week (try 'Pasta', 'Biryani', 'Paneer', 'Dosa')..."
+                class="w-full pl-11 pr-10 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm font-medium transition" />
+              ${ui.menuSearch ? `
+                <button type="button" aria-label="Clear search" onclick="ui.menuSearch=''; renderApp();" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+            </div>
+
+            ${isSearching ? `
+              <p class="text-xs font-medium text-orange-700 bg-orange-50 border border-orange-100 rounded-lg px-3 py-1.5">
+                Showing results for <strong>"${escapeHtml(ui.menuSearch.trim())}"</strong> across ${ui.menuDay === 'All' ? 'all 7 days' : escapeHtml(ui.menuDay)}.
+              </p>
+            ` : ''}
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <select aria-label="Filter by day" onchange="ui.menuDay=this.value; renderApp();" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 outline-none focus:border-orange-500">
+                <option value="All" ${ui.menuDay === 'All' ? 'selected' : ''}>All Days (Mon–Sun)</option>
+                ${DAYS.map(day => `<option value="${day}" ${ui.menuDay === day ? 'selected' : ''}>${day}${day === getTodayName() ? ' (Today)' : ''}</option>`).join('')}
+              </select>
+
+              <select aria-label="Filter by meal category" onchange="ui.menuMeal=this.value; renderApp();" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 outline-none focus:border-orange-500">
+                <option value="All" ${ui.menuMeal === 'All' ? 'selected' : ''}>All Meal Slots</option>
+                ${MEALS.map(m => `<option value="${m}" ${ui.menuMeal === m ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+
+              <select aria-label="Filter by food type" onchange="ui.menuType=this.value; renderApp();" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 outline-none focus:border-orange-500">
+                <option value="All" ${ui.menuType === 'All' ? 'selected' : ''}>All Food Types</option>
+                ${FOOD_TYPES.map(t => `<option value="${t}" ${ui.menuType === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1">
+              <button type="button" onclick="ui.menuDay='All'; renderApp();"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+                  ui.menuDay === 'All' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }">All Days</button>
+              ${DAYS.map(day => `
+                <button type="button" onclick="ui.menuDay='${day}'; renderApp();"
+                  class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+                    ui.menuDay === day
+                      ? 'bg-orange-600 text-white shadow-sm'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }">
+                  ${day.slice(0, 3)}${day === getTodayName() ? ' •' : ''}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-3">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center">
+                <i data-lucide="search-x" class="w-7 h-7"></i>
+              </div>
+              <h3 class="font-display font-bold text-lg text-slate-900">No dishes matched your search or filters</h3>
+              <p class="text-sm text-slate-500 max-w-md mx-auto">Try searching for another dish like "Pasta" or "Biryani", or reset your filters to view the full ${escapeHtml(hall.name)} weekly menu.</p>
+              <button type="button" onclick="resetMenuFilters()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold transition">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>Reset Filters</span>
+              </button>
+            </div>
+          ` : (isSearching || ui.menuDay === 'All') ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+              ${filtered.map(d => renderDishCard(d, true)).join('')}
+            </div>
+          ` : `
+            <div class="space-y-6">
+              ${MEALS.map(meal => {
+                const slotDishes = filtered.filter(d => d.meal === meal);
+                if (!slotDishes.length) return '';
+                return `
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                      <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                        <h2 class="font-display font-bold text-lg text-slate-900">${meal}</h2>
+                      </div>
+                      <span class="text-xs font-medium text-slate-500">${MEAL_TIMINGS[meal]}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                      ${slotDishes.map(d => renderDishCard(d, false)).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderDishCard(dish, showDayMealBadges) {
+      const avg = getAvgRating(dish);
+      const userRated = db.userRatings[dish.id];
+      return `
+        <article class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md hover:border-orange-200 transition flex flex-col group">
+          <div class="relative">
+            ${dishImageMarkup(dish, 'h-44')}
+            ${dish.isSpecial ? `
+              <span class="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-extrabold shadow-sm">
+                <i data-lucide="sparkles" class="w-3 h-3"></i> Highlight
+              </span>
+            ` : ''}
+            <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-sm text-amber-300 text-xs font-bold">
+              ★ ${avg} <span class="text-slate-300 font-normal text-[10px]">(${dish.ratingCount})</span>
+            </span>
+          </div>
+
+          <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+            <div class="space-y-2">
+              ${showDayMealBadges ? `
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-100 text-orange-800 text-[11px] font-bold">
+                    <i data-lucide="calendar" class="w-3 h-3"></i> ${escapeHtml(dish.day)}
+                  </span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">
+                    <i data-lucide="clock" class="w-3 h-3"></i> ${escapeHtml(dish.meal)}
+                  </span>
+                </div>
+              ` : ''}
+              <h3 class="font-display font-bold text-base text-slate-900 leading-snug">${escapeHtml(dish.name)}</h3>
+              <p class="text-xs text-slate-500 leading-relaxed line-clamp-2">${escapeHtml(dish.description)}</p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              ${getTypeBadge(dish.type)}
+              <button type="button" onclick="openRatingModal('${escapeHtml(dish.id)}')"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                  userRated
+                    ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                    : 'bg-orange-50 text-orange-700 hover:bg-orange-100'
+                }">
+                <i data-lucide="star" class="w-3.5 h-3.5 ${userRated ? 'fill-amber-400 text-amber-500' : ''}"></i>
+                <span>${userRated ? `Rated ${userRated}★` : 'Rate'}</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function handleMenuSearch(val) {
+      ui.menuSearch = val;
+      if (val.trim().length > 0) ui.menuDay = 'All';
+      renderApp();
+      const input = document.getElementById('menu-search-input');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(val.length, val.length);
+      }
+    }
+
+    function resetMenuFilters() {
+      ui.menuSearch = '';
+      ui.menuDay = getTodayName();
+      ui.menuMeal = 'All';
+      ui.menuType = 'All';
+      renderApp();
+    }
+
+    // ---------- 5C. STUDENT FOOD-O-METER TAB ----------
+    function renderStudentRatings() {
+      const hall = getCurrentHall();
+      const sortedAll = [...db.dishes].sort((a, b) => getAvgRating(b) - getAvgRating(a));
+      const champion = sortedAll[0];
+      const crowdFavorites = sortedAll.slice(0, 4);
+      const needsImprovement = [...db.dishes].sort((a, b) => getAvgRating(a) - getAvgRating(b)).slice(0, 4);
+
+      let list = db.dishes.filter(d => ui.ratingMealFilter === 'All' || d.meal === ui.ratingMealFilter);
+      if (ui.ratingSort === 'highest') list.sort((a, b) => getAvgRating(b) - getAvgRating(a));
+      else if (ui.ratingSort === 'lowest') list.sort((a, b) => getAvgRating(a) - getAvgRating(b));
+      else if (ui.ratingSort === 'most') list.sort((a, b) => b.ratingCount - a.ratingCount);
+
+      return `
+        <div class="space-y-6 animate-fade-in">
+          <div>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">KGP Food-O-Meter</h1>
+            <p class="text-sm text-slate-500">Rate dishes 1–5 stars and see what ${escapeHtml(hall.name)} loves (and what needs a recipe upgrade).</p>
+          </div>
+
+          ${champion ? `
+            <div class="rounded-3xl bg-gradient-to-r from-amber-500 via-orange-500 to-orange-600 p-5 sm:p-6 text-white shadow-lg flex flex-col sm:flex-row items-center justify-between gap-5">
+              <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0">
+                  <i data-lucide="trophy" class="w-8 h-8 text-amber-200"></i>
+                </div>
+                <div>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-950/25 text-amber-100 text-[11px] font-bold uppercase tracking-wider mb-1">
+                    Highest-Rated Dish of the Week
+                  </span>
+                  <h2 class="font-display text-xl sm:text-2xl font-extrabold">${escapeHtml(champion.name)}</h2>
+                  <p class="text-xs sm:text-sm text-orange-100">${escapeHtml(champion.day)} • ${escapeHtml(champion.meal)} • ${champion.ratingCount} student ratings</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 bg-white/15 backdrop-blur-sm px-5 py-3 rounded-2xl shrink-0">
+                <span class="font-display text-3xl font-extrabold">${getAvgRating(champion)}</span>
+                <div class="text-xs leading-tight">
+                  <div class="text-amber-200 font-bold">★★★★★</div>
+                  <div class="text-orange-100">out of 5.0</div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3.5">
+              <div class="flex items-center gap-2">
+                <i data-lucide="trending-up" class="w-5 h-5 text-emerald-600"></i>
+                <h3 class="font-display font-bold text-base text-slate-900">Crowd Favorites</h3>
+              </div>
+              ${crowdFavorites.length ? crowdFavorites.map(d => {
+                const avg = getAvgRating(d);
+                const pct = Math.round((avg / 5) * 100);
+                return `
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-semibold">
+                      <span class="text-slate-800 truncate pr-2">${escapeHtml(d.name)} <span class="text-slate-400 font-normal">(${escapeHtml(d.day.slice(0, 3))})</span></span>
+                      <span class="text-emerald-700 shrink-0">★ ${avg}</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+                      <div class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width:${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('') : `<p class="text-xs text-slate-400">No dishes yet.</p>`}
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3.5">
+              <div class="flex items-center gap-2">
+                <i data-lucide="trending-down" class="w-5 h-5 text-rose-500"></i>
+                <h3 class="font-display font-bold text-base text-slate-900">Needs Improvement</h3>
+              </div>
+              ${needsImprovement.length ? needsImprovement.map(d => {
+                const avg = getAvgRating(d);
+                const pct = Math.round((avg / 5) * 100);
+                return `
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-semibold">
+                      <span class="text-slate-800 truncate pr-2">${escapeHtml(d.name)} <span class="text-slate-400 font-normal">(${escapeHtml(d.day.slice(0, 3))})</span></span>
+                      <span class="text-rose-600 shrink-0">★ ${avg}</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+                      <div class="h-full rounded-full ${avg < 3 ? 'bg-rose-500' : 'bg-amber-500'} transition-all duration-500" style="width:${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('') : `<p class="text-xs text-slate-400">No dishes yet.</p>`}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/80">
+            <div class="flex flex-wrap gap-2">
+              ${[
+                { id: 'highest', label: 'Highest Rated' },
+                { id: 'lowest',  label: 'Lowest Rated' },
+                { id: 'most',    label: 'Most Reviewed' }
+              ].map(s => `
+                <button type="button" onclick="ui.ratingSort='${s.id}'; renderApp();"
+                  class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
+                    ui.ratingSort === s.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }">${s.label}</button>
+              `).join('')}
+            </div>
+            <select aria-label="Filter ratings by meal" onchange="ui.ratingMealFilter=this.value; renderApp();" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 outline-none">
+              <option value="All" ${ui.ratingMealFilter === 'All' ? 'selected' : ''}>All Meals</option>
+              ${MEALS.map(m => `<option value="${m}" ${ui.ratingMealFilter === m ? 'selected' : ''}>${m}</option>`).join('')}
+            </select>
+          </div>
+
+          ${list.length ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${list.map(d => {
+                const avg = getAvgRating(d);
+                const myRating = db.userRatings[d.id] || 0;
+                return `
+                  <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-3">
+                      <div>
+                        <div class="flex items-center gap-2 flex-wrap mb-1">
+                          <span class="text-[11px] font-bold text-orange-600">${escapeHtml(d.day)} • ${escapeHtml(d.meal)}</span>
+                          ${getTypeBadge(d.type)}
+                        </div>
+                        <h3 class="font-display font-bold text-base text-slate-900">${escapeHtml(d.name)}</h3>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <div class="text-lg font-display font-extrabold text-amber-600">★ ${avg}</div>
+                        <div class="text-[11px] text-slate-400">${d.ratingCount} votes</div>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                      <div class="flex items-center gap-1">
+                        ${[1, 2, 3, 4, 5].map(star => `
+                          <button type="button" onclick="submitDishRating('${escapeHtml(d.id)}', ${star})"
+                            aria-label="Rate ${escapeHtml(d.name)} ${star} out of 5 stars"
+                            title="Rate ${star} star${star > 1 ? 's' : ''}"
+                            class="p-1 rounded-lg hover:bg-amber-50 transition active:scale-90">
+                            <i data-lucide="star" class="w-5 h-5 ${star <= myRating ? 'fill-amber-400 text-amber-500' : 'text-slate-300 hover:text-amber-400'}"></i>
+                          </button>
+                        `).join('')}
+                      </div>
+                      <span class="text-xs font-semibold ${myRating ? 'text-emerald-600' : 'text-slate-400'}">
+                        ${myRating ? `You rated ${myRating}★` : 'Tap stars to rate'}
+                      </span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">No dishes available for this meal filter.</div>`}
+        </div>
+      `;
+    }
+
+    function openRatingModal(dishId) {
+      const dish = db.dishes.find(d => d.id === dishId);
+      if (!dish) return;
+      const current = db.userRatings[dishId] || 0;
+      openModal(`
+        <div class="p-6 space-y-5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-orange-600 uppercase">${escapeHtml(dish.day)} • ${escapeHtml(dish.meal)}</span>
+              <h3 class="font-display text-xl font-bold text-slate-900 mt-0.5">${escapeHtml(dish.name)}</h3>
+            </div>
+            <button type="button" aria-label="Close modal" onclick="forceCloseModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <p class="text-sm text-slate-600">How was this dish? Tap a star below to submit your rating to the KGP Food-O-Meter.</p>
+          <div class="flex items-center justify-center gap-2 py-3">
+            ${[1, 2, 3, 4, 5].map(s => `
+              <button type="button" aria-label="Rate ${s} stars" onclick="submitDishRating('${escapeHtml(dish.id)}', ${s}); forceCloseModal();"
+                class="p-2.5 rounded-2xl bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 transition active:scale-95">
+                <i data-lucide="star" class="w-8 h-8 ${s <= current ? 'fill-amber-400 text-amber-500' : 'text-slate-300 hover:text-amber-400'}"></i>
+              </button>
+            `).join('')}
+          </div>
+          <div class="text-center text-xs text-slate-500">
+            Current average: <strong class="text-amber-600">★ ${getAvgRating(dish)}</strong> (${dish.ratingCount} ratings)
+          </div>
+        </div>
+      `);
+    }
+
+    function submitDishRating(dishId, stars) {
+      const dish = db.dishes.find(d => d.id === dishId);
+      if (!dish) return;
+      const prev = db.userRatings[dishId];
+      if (prev) {
+        dish.ratingSum = dish.ratingSum - prev + stars;
+      } else {
+        dish.ratingSum += stars;
+        dish.ratingCount += 1;
+      }
+      db.userRatings[dishId] = stars;
+      saveState();
+      renderApp();
+      showToast(`Rated "${dish.name}" ${stars}★!`);
+    }
+
+    // ---------- 5D. STUDENT COMMUNITY & FEEDBACK TAB ----------
+    function renderStudentCommunity() {
+      const hall = getCurrentHall();
+      const activePolls = db.polls.filter(p => p.active);
+      const filteredFeedback = db.feedbacks.filter(f =>
+        ui.feedbackStatusFilter === 'All' || f.status === ui.feedbackStatusFilter
+      );
+
+      return `
+        <div class="space-y-8 animate-fade-in">
+          <div>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Community &amp; Feedback</h1>
+            <p class="text-sm text-slate-500">Vote in The Great Mess Poll and share anonymous feedback with the ${escapeHtml(hall.name)} Mess Committee.</p>
+          </div>
+
+          <!-- SECTION A: THE GREAT MESS POLL -->
+          <section class="space-y-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center">
+                <i data-lucide="vote" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="font-display text-xl font-bold text-slate-900">The Great Mess Poll</h2>
+                <p class="text-xs text-slate-500">One vote per poll. Live results update instantly.</p>
+              </div>
+            </div>
+
+            ${activePolls.length ? `
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                ${activePolls.map(p => `
+                  <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+                    ${renderPollCard(p, false)}
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
+                No active polls at the moment. Check back soon!
+              </div>
+            `}
+          </section>
+
+          <!-- SECTION B: ANONYMOUS FEEDBACK CORNER -->
+          <section class="space-y-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <i data-lucide="message-square-plus" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="font-display text-xl font-bold text-slate-900">Anonymous Feedback Corner</h2>
+                <p class="text-xs text-slate-500">Your voice matters. Track resolution status directly from the Mess Admin.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+              <form onsubmit="handleFeedbackSubmit(event)" class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4 self-start">
+                <h3 class="font-display font-bold text-base text-slate-900">Submit Suggestion / Issue</h3>
+
+                <div>
+                  <label for="fb-category" class="block text-xs font-semibold text-slate-700 mb-1.5">Category</label>
+                  <select id="fb-category" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium outline-none focus:border-orange-500">
+                    ${FEEDBACK_CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label for="fb-message" class="block text-xs font-semibold text-slate-700 mb-1.5">Your Feedback</label>
+                  <textarea id="fb-message" rows="4" required placeholder="Share your thoughts on food quality, hygiene, menu variety, or timings..."
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:bg-white focus:border-orange-500 resize-none"></textarea>
+                </div>
+
+                <div class="space-y-2.5">
+                  <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                    <input id="fb-anon" type="checkbox" checked onchange="document.getElementById('fb-name-wrap').classList.toggle('hidden', this.checked)"
+                      class="w-4 h-4 rounded accent-orange-600" />
+                    <span class="text-xs font-semibold text-slate-700">Post Anonymously</span>
+                  </label>
+                  <div id="fb-name-wrap" class="hidden">
+                    <input id="fb-author" type="text" aria-label="Your Name and Room Number" placeholder="Your Name & Room (e.g., Priya S., A-108)"
+                      class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-orange-500" />
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm shadow-sm transition active:scale-[0.99]">
+                  Submit Feedback
+                </button>
+              </form>
+
+              <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-display font-bold text-base text-slate-900">Feedback Board (${filteredFeedback.length})</h3>
+                  <div class="flex gap-1.5 flex-wrap">
+                    ${['All', 'Pending', 'Reviewed', 'Resolved'].map(st => `
+                      <button type="button" onclick="ui.feedbackStatusFilter='${st}'; renderApp();"
+                        class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                          ui.feedbackStatusFilter === st ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }">${st}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="space-y-3 max-h-[520px] overflow-y-auto pr-1">
+                  ${filteredFeedback.length ? filteredFeedback.map(f => `
+                    <article class="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
+                      <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="px-2.5 py-0.5 rounded-md bg-white border border-slate-200 text-xs font-semibold text-slate-700">${escapeHtml(f.category)}</span>
+                        ${getStatusBadge(f.status)}
+                      </div>
+                      <p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(f.message)}</p>
+                      <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+                        <span class="font-medium text-slate-500">By ${escapeHtml(f.author)}</span>
+                        <span>${escapeHtml(f.createdAt)}</span>
+                      </div>
+                    </article>
+                  `).join('') : `<p class="text-center text-sm text-slate-400 py-8">No feedback entries in this status.</p>`}
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // Uses phrasing-content <span> inside <button> for strict HTML5 validity
+    function renderPollCard(poll, compact = false) {
+      const totalVotes = poll.options.reduce((sum, o) => sum + o.votes, 0);
+      const userChoice = db.userPollVotes[poll.id];
+      const maxVotes = Math.max(...poll.options.map(o => o.votes), 0);
+
+      return `
+        <div class="space-y-3.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-900">${escapeHtml(poll.question)}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${totalVotes} total votes • ${escapeHtml(poll.createdAt)}</p>
+            </div>
+            ${userChoice ? `
+              <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
+                <i data-lucide="check" class="w-3 h-3"></i> You Voted
+              </span>
+            ` : ''}
+          </div>
+
+          <div class="space-y-2.5">
+            ${poll.options.map(opt => {
+              const pct = totalVotes ? Math.round((opt.votes / totalVotes) * 100) : 0;
+              const isLeading = totalVotes > 0 && opt.votes === maxVotes;
+              const isPicked = userChoice === opt.id;
+              return `
+                <button type="button" onclick="castPollVote('${escapeHtml(poll.id)}', '${escapeHtml(opt.id)}')" ${userChoice ? 'disabled' : ''}
+                  class="w-full block text-left p-3 rounded-xl border transition relative overflow-hidden ${
+                    isPicked
+                      ? 'border-orange-500 bg-orange-50/40'
+                      : userChoice
+                        ? 'border-slate-200 bg-slate-50/50 cursor-default'
+                        : 'border-slate-200 hover:border-orange-400 hover:bg-orange-50/30 cursor-pointer'
+                  }">
+                  <span class="flex items-center justify-between gap-2 text-xs sm:text-sm font-semibold mb-1.5 relative z-10">
+                    <span class="flex items-center gap-1.5 text-slate-800">
+                      ${isLeading ? `<i data-lucide="crown" class="w-3.5 h-3.5 text-amber-500 shrink-0"></i>` : ''}
+                      <span>${escapeHtml(opt.text)}</span>
+                    </span>
+                    <span class="shrink-0 font-bold ${isLeading ? 'text-orange-600' : 'text-slate-600'}">${pct}%</span>
+                  </span>
+                  <span class="block h-2 w-full rounded-full bg-slate-200/70 overflow-hidden relative z-10">
+                    <span class="block h-full rounded-full transition-all duration-500 ${isLeading ? 'bg-orange-500' : 'bg-slate-400'}" style="width:${pct}%"></span>
+                  </span>
+                  ${!compact ? `<span class="block text-[11px] text-slate-400 mt-1">${opt.votes} votes ${isLeading ? '• Most Popular Choice' : ''}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function castPollVote(pollId, optionId) {
+      if (db.userPollVotes[pollId]) {
+        showToast('You have already voted in this poll!', 'info');
+        return;
+      }
+      const poll = db.polls.find(p => p.id === pollId);
+      if (!poll || !poll.active) return;
+      const opt = poll.options.find(o => o.id === optionId);
+      if (!opt) return;
+      opt.votes += 1;
+      db.userPollVotes[pollId] = optionId;
+      saveState();
+      renderApp();
+      showToast(`Vote recorded for "${opt.text}"!`);
+    }
+
+    function handleFeedbackSubmit(e) {
+      e.preventDefault();
+      const hall = getCurrentHall();
+      const category = document.getElementById('fb-category').value;
+      const message = document.getElementById('fb-message').value.trim();
+      const isAnon = document.getElementById('fb-anon').checked;
+      const authorInput = document.getElementById('fb-author').value.trim();
+      if (!message) return;
+
+      const now = new Date();
+      const timestamp = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' +
+        now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+      db.feedbacks.unshift({
+        id: 'f-' + Date.now(),
+        category,
+        message,
+        author: isAnon ? 'Anonymous' : (authorInput || `${hall.shortName} Student`),
+        status: 'Pending',
+        createdAt: timestamp
+      });
+      saveState();
+      renderApp();
+      showToast('Feedback submitted! Admin can now review it.');
+    }
+
+    /* =========================================================================
+       6. MESS ADMIN DASHBOARD VIEWS
+       ========================================================================= */
+
+    // ---------- 6A. ADMIN OVERVIEW & STATS ----------
+    function renderAdminOverview() {
+      const hall = getCurrentHall();
+      const totalDishes = db.dishes.length;
+      const totalRatingSum = db.dishes.reduce((s, d) => s + d.ratingSum, 0);
+      const totalRatingCount = db.dishes.reduce((s, d) => s + d.ratingCount, 0);
+      const avgFoodRating = totalRatingCount ? (totalRatingSum / totalRatingCount).toFixed(2) : '0.0';
+
+      const totalFb = db.feedbacks.length;
+      const pendingFb = db.feedbacks.filter(f => f.status === 'Pending').length;
+      const reviewedFb = db.feedbacks.filter(f => f.status === 'Reviewed').length;
+      const resolvedFb = db.feedbacks.filter(f => f.status === 'Resolved').length;
+
+      const totalPollVotes = db.polls.reduce((sum, p) => sum + p.options.reduce((s, o) => s + o.votes, 0), 0);
+      const sortedDishes = [...db.dishes].sort((a, b) => getAvgRating(b) - getAvgRating(a));
+      const topDish = sortedDishes[0];
+      const bottomDish = sortedDishes.length > 1 ? sortedDishes[sortedDishes.length - 1] : null;
+
+      const catCounts = FEEDBACK_CATEGORIES.map(c => ({
+        cat: c,
+        count: db.feedbacks.filter(f => f.category === c).length
+      })).sort((a, b) => b.count - a.count);
+
+      return `
+        <div class="space-y-6 animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-900 text-orange-400 text-[11px] font-bold mb-1.5">
+                <i data-lucide="building-2" class="w-3 h-3"></i>
+                <span>Managing: ${escapeHtml(hall.name)}${hall.badge ? ` (${escapeHtml(hall.badge)} Live)` : ''}</span>
+              </div>
+              <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Mess Admin Dashboard</h1>
+              <p class="text-sm text-slate-500">Live analytics &amp; engagement overview for ${escapeHtml(hall.fullName)}.</p>
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+              <button type="button" onclick="confirmResetDemoData()" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+              </button>
+              <button type="button" onclick="openDishModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold shadow-sm transition">
+                <i data-lucide="plus" class="w-4 h-4"></i> Add New Dish
+              </button>
+            </div>
+          </div>
+
+          <!-- Campus Rollout Strip -->
+          <div class="bg-slate-900 text-white rounded-2xl p-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="font-bold text-orange-400 uppercase tracking-wider text-[10px]">Campus Rollout</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> SNVH Hall (Pilot Live)
+              </span>
+              ${hall.id !== 'snvh' ? `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-500/20 text-orange-300 font-semibold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span> Active: ${escapeHtml(hall.name)}
+                </span>
+              ` : ''}
+            </div>
+            <span class="text-slate-400 font-medium">${HALLS.length} IIT KGP Halls Supported</span>
+          </div>
+
+          <!-- KPI Grid -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">Total Dishes</p>
+              <p class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">${totalDishes}</p>
+              <p class="text-[11px] text-emerald-600 font-semibold mt-1">Across 7 days • 4 slots</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">Avg Food Rating</p>
+              <p class="font-display text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">★ ${avgFoodRating}</p>
+              <p class="text-[11px] text-slate-500 mt-1">${totalRatingCount} total ratings</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">Feedback Entries</p>
+              <p class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">${totalFb}</p>
+              <p class="text-[11px] mt-1">
+                <span class="text-amber-600 font-semibold">${pendingFb} Pending</span> •
+                <span class="text-blue-600 font-semibold">${reviewedFb} Rev</span> •
+                <span class="text-emerald-600 font-semibold">${resolvedFb} Done</span>
+              </p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+              <p class="text-xs font-semibold text-slate-500">Poll Participation</p>
+              <p class="font-display text-2xl sm:text-3xl font-extrabold text-orange-600 mt-1">${totalPollVotes}</p>
+              <p class="text-[11px] text-slate-500 mt-1">${db.polls.filter(p => p.active).length} active polls</p>
+            </div>
+          </div>
+
+          <!-- Top vs Bottom Dish Banner -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${topDish ? `
+              <div class="bg-gradient-to-br from-emerald-50 to-white rounded-2xl border border-emerald-200 p-4 flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Most Popular Dish of the Week</span>
+                  <h3 class="font-display font-bold text-lg text-slate-900 mt-0.5">${escapeHtml(topDish.name)}</h3>
+                  <p class="text-xs text-slate-500">${escapeHtml(topDish.day)} • ${escapeHtml(topDish.meal)}</p>
+                </div>
+                <div class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-display font-extrabold text-lg shrink-0">★ ${getAvgRating(topDish)}</div>
+              </div>
+            ` : ''}
+            ${bottomDish ? `
+              <div class="bg-gradient-to-br from-rose-50 to-white rounded-2xl border border-rose-200 p-4 flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700">Lowest Rated Dish (Needs Attention)</span>
+                  <h3 class="font-display font-bold text-lg text-slate-900 mt-0.5">${escapeHtml(bottomDish.name)}</h3>
+                  <p class="text-xs text-slate-500">${escapeHtml(bottomDish.day)} • ${escapeHtml(bottomDish.meal)}</p>
+                </div>
+                <div class="px-3.5 py-2 rounded-xl bg-rose-600 text-white font-display font-extrabold text-lg shrink-0">★ ${getAvgRating(bottomDish)}</div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Analytics: Feedback Trends + Poll Summary -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+              <h3 class="font-display font-bold text-base text-slate-900">Feedback Trends by Category</h3>
+              <div class="space-y-3">
+                ${catCounts.map(item => {
+                  const pct = totalFb ? Math.round((item.count / totalFb) * 100) : 0;
+                  return `
+                    <div class="space-y-1">
+                      <div class="flex justify-between text-xs font-semibold">
+                        <span class="text-slate-700">${escapeHtml(item.cat)}</span>
+                        <span class="text-slate-500">${item.count} (${pct}%)</span>
+                      </div>
+                      <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+                        <div class="h-full rounded-full bg-orange-500" style="width:${pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-slate-900">Live Poll Results</h3>
+                <button type="button" onclick="switchTab('polls')" class="text-xs font-semibold text-orange-600 hover:underline">Manage Polls →</button>
+              </div>
+              <div class="space-y-4">
+                ${db.polls.length ? db.polls.slice(0, 3).map(p => {
+                  const tot = p.options.reduce((s, o) => s + o.votes, 0);
+                  const leader = [...p.options].sort((a, b) => b.votes - a.votes)[0];
+                  return `
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-bold text-slate-900">${escapeHtml(p.question)}</p>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${p.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${p.active ? 'Active' : 'Closed'}</span>
+                      </div>
+                      <p class="text-xs text-slate-600">Leading: <strong class="text-orange-600">${leader ? escapeHtml(leader.text) : '-'}</strong> (${leader ? leader.votes : 0} / ${tot} votes)</p>
+                    </div>
+                  `;
+                }).join('') : `<p class="text-xs text-slate-400">No polls created yet.</p>`}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- 6B. ADMIN MENU MANAGEMENT ----------
+    function renderAdminMenu() {
+      const q = ui.adminMenuSearch.trim().toLowerCase();
+      const dishes = db.dishes.filter(d => {
+        const matchDay = ui.adminMenuDayFilter === 'All' || d.day === ui.adminMenuDayFilter;
+        const matchQ = !q || d.name.toLowerCase().includes(q) || d.meal.toLowerCase().includes(q) || d.type.toLowerCase().includes(q);
+        return matchDay && matchQ;
+      });
+
+      return `
+        <div class="space-y-5 animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="font-display text-2xl font-extrabold text-slate-900">Menu Management</h1>
+              <p class="text-sm text-slate-500">Add, edit, delete, or highlight dishes. Changes sync immediately to the Student Portal.</p>
+            </div>
+            <button type="button" onclick="openDishModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold shadow-sm transition self-start sm:self-auto">
+              <i data-lucide="plus" class="w-4 h-4"></i> Add New Dish
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 flex flex-col sm:flex-row gap-3">
+            <input id="admin-menu-search-input" type="text" aria-label="Search dishes in admin menu" value="${escapeHtml(ui.adminMenuSearch)}"
+              oninput="handleAdminMenuSearch(this.value)"
+              placeholder="Search dishes by name, meal, or food type..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-orange-500" />
+            <select aria-label="Filter admin menu by day" onchange="ui.adminMenuDayFilter=this.value; renderApp();" class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium outline-none">
+              <option value="All" ${ui.adminMenuDayFilter === 'All' ? 'selected' : ''}>All Days</option>
+              ${DAYS.map(d => `<option value="${d}" ${ui.adminMenuDayFilter === d ? 'selected' : ''}>${d}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-4 font-bold">Dish</th>
+                    <th class="py-3 px-4 font-bold">Schedule</th>
+                    <th class="py-3 px-4 font-bold">Type</th>
+                    <th class="py-3 px-4 font-bold">Rating</th>
+                    <th class="py-3 px-4 font-bold">Special</th>
+                    <th class="py-3 px-4 font-bold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                  ${dishes.length ? dishes.map(d => `
+                    <tr class="hover:bg-slate-50/70 transition">
+                      <td class="py-3 px-4">
+                        <div class="font-semibold text-slate-900">${escapeHtml(d.name)}</div>
+                        <div class="text-xs text-slate-400 line-clamp-1 max-w-xs">${escapeHtml(d.description)}</div>
+                      </td>
+                      <td class="py-3 px-4 whitespace-nowrap">
+                        <span class="font-semibold text-slate-700">${escapeHtml(d.day)}</span>
+                        <span class="text-xs text-slate-400 block">${escapeHtml(d.meal)}</span>
+                      </td>
+                      <td class="py-3 px-4 whitespace-nowrap">${getTypeBadge(d.type)}</td>
+                      <td class="py-3 px-4 whitespace-nowrap font-bold text-amber-600">★ ${getAvgRating(d)}</td>
+                      <td class="py-3 px-4 whitespace-nowrap">
+                        <button type="button" onclick="toggleDishSpecial('${escapeHtml(d.id)}')"
+                          class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                            d.isSpecial ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                          }">
+                          ${d.isSpecial ? '★ Highlight' : 'Set Special'}
+                        </button>
+                      </td>
+                      <td class="py-3 px-4 whitespace-nowrap text-right space-x-1">
+                        <button type="button" aria-label="Edit ${escapeHtml(d.name)}" onclick="openDishModal('${escapeHtml(d.id)}')" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-200 transition" title="Edit">
+                          <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" aria-label="Delete ${escapeHtml(d.name)}" onclick="deleteDish('${escapeHtml(d.id)}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition" title="Delete">
+                          <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  `).join('') : `
+                    <tr>
+                      <td colspan="6" class="py-10 px-4 text-center text-sm text-slate-400">No dishes match your filter.</td>
+                    </tr>
+                  `}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAdminMenuSearch(val) {
+      ui.adminMenuSearch = val;
+      renderApp();
+      const input = document.getElementById('admin-menu-search-input');
+      if (input) {
+        input.focus();
+        input.setSelectionRange(val.length, val.length);
+      }
+    }
+
+    function openDishModal(dishId = '') {
+      const dish = dishId ? db.dishes.find(d => d.id === dishId) : null;
+      openModal(`
+        <form onsubmit="saveDishForm(event, '${escapeHtml(dishId)}')" class="p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xl font-bold text-slate-900">${dish ? 'Edit Dish' : 'Add New Dish'}</h3>
+            <button type="button" aria-label="Close modal" onclick="forceCloseModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <div>
+            <label for="dm-name" class="block text-xs font-semibold text-slate-700 mb-1">Dish Name</label>
+            <input id="dm-name" required value="${dish ? escapeHtml(dish.name) : ''}" placeholder="e.g., Paneer Tikka Masala"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-orange-500" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="dm-day" class="block text-xs font-semibold text-slate-700 mb-1">Day</label>
+              <select id="dm-day" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none">
+                ${DAYS.map(day => `<option value="${day}" ${dish && dish.day === day ? 'selected' : ''}>${day}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label for="dm-meal" class="block text-xs font-semibold text-slate-700 mb-1">Meal Slot</label>
+              <select id="dm-meal" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none">
+                ${MEALS.map(m => `<option value="${m}" ${dish && dish.meal === m ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label for="dm-type" class="block text-xs font-semibold text-slate-700 mb-1">Food Type</label>
+              <select id="dm-type" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none">
+                ${FOOD_TYPES.map(t => `<option value="${t}" ${dish && dish.type === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="dm-desc" class="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+            <textarea id="dm-desc" rows="2" required placeholder="Short appetizing description..."
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-orange-500 resize-none">${dish ? escapeHtml(dish.description) : ''}</textarea>
+          </div>
+
+          <div>
+            <label for="dm-img" class="block text-xs font-semibold text-slate-700 mb-1">Image URL (or quick-pick below)</label>
+            <input id="dm-img" type="url" value="${dish ? escapeHtml(dish.image) : IMAGE_PRESETS[0].url}"
+              class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs outline-none focus:border-orange-500" />
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              ${IMAGE_PRESETS.map(p => `
+                <button type="button" onclick="document.getElementById('dm-img').value='${p.url}'"
+                  class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-orange-100 hover:text-orange-700 text-[11px] font-medium transition">${p.label}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2.5 cursor-pointer pt-1">
+            <input id="dm-special" type="checkbox" ${dish && dish.isSpecial ? 'checked' : ''} class="w-4 h-4 accent-orange-600" />
+            <span class="text-xs font-semibold text-slate-700">Mark as Special / Today's Highlight</span>
+          </label>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="forceCloseModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold shadow-sm">${dish ? 'Save Changes' : 'Add Dish'}</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveDishForm(e, dishId) {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('dm-name').value.trim(),
+        day: document.getElementById('dm-day').value,
+        meal: document.getElementById('dm-meal').value,
+        type: document.getElementById('dm-type').value,
+        description: document.getElementById('dm-desc').value.trim(),
+        image: document.getElementById('dm-img').value.trim(),
+        isSpecial: document.getElementById('dm-special').checked
+      };
+      if (!payload.name) return;
+
+      if (dishId) {
+        const idx = db.dishes.findIndex(d => d.id === dishId);
+        if (idx !== -1) db.dishes[idx] = { ...db.dishes[idx], ...payload };
+        showToast(`Updated "${payload.name}"`);
+      } else {
+        db.dishes.unshift({
+          id: 'd-' + Date.now(),
+          ...payload,
+          emoji: '🍽️',
+          ratingSum: 4,
+          ratingCount: 1
+        });
+        showToast(`Added "${payload.name}" to ${payload.day} ${payload.meal}`);
+      }
+      saveState();
+      forceCloseModal();
+      renderApp();
+    }
+
+    function toggleDishSpecial(dishId) {
+      const d = db.dishes.find(x => x.id === dishId);
+      if (!d) return;
+      d.isSpecial = !d.isSpecial;
+      saveState();
+      renderApp();
+      showToast(d.isSpecial ? `"${d.name}" marked as Highlight` : `Removed highlight from "${d.name}"`);
+    }
+
+    function deleteDish(dishId) {
+      const d = db.dishes.find(x => x.id === dishId);
+      if (!d) return;
+      db.dishes = db.dishes.filter(x => x.id !== dishId);
+      delete db.userRatings[dishId];
+      saveState();
+      renderApp();
+      showToast(`Deleted "${d.name}"`, 'info');
+    }
+
+    // ---------- 6C. ADMIN FEEDBACK MANAGEMENT ----------
+    function renderAdminFeedback() {
+      const filtered = db.feedbacks.filter(f => {
+        const matchSt = ui.adminFeedbackStatus === 'All' || f.status === ui.adminFeedbackStatus;
+        const matchCat = ui.adminFeedbackCat === 'All' || f.category === ui.adminFeedbackCat;
+        return matchSt && matchCat;
+      });
+
+      const total = db.feedbacks.length;
+      const pendingCount = db.feedbacks.filter(f => f.status === 'Pending').length;
+      const reviewedCount = db.feedbacks.filter(f => f.status === 'Reviewed').length;
+      const resolvedCount = db.feedbacks.filter(f => f.status === 'Resolved').length;
+      const resolutionRate = total ? Math.round((resolvedCount / total) * 100) : 0;
+
+      const topCategories = FEEDBACK_CATEGORIES.map(c => ({
+        cat: c,
+        count: db.feedbacks.filter(f => f.category === c).length
+      })).filter(x => x.count > 0).sort((a, b) => b.count - a.count).slice(0, 4);
+
+      return `
+        <div class="space-y-5 animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h1 class="font-display text-2xl font-extrabold text-slate-900">Feedback Management</h1>
+              <p class="text-sm text-slate-500">Review student suggestions, inspect trends, and update status live.</p>
+            </div>
+            <div class="px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold self-start sm:self-auto">
+              Resolution Rate: ${resolutionRate}% (${resolvedCount}/${total})
+            </div>
+          </div>
+
+          <!-- Compact Feedback Trends Summary -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
+              <span class="text-slate-700">Overall Feedback Trends</span>
+              <div class="flex flex-wrap gap-3">
+                <span class="text-amber-700">Pending: ${pendingCount}</span>
+                <span class="text-blue-700">Reviewed: ${reviewedCount}</span>
+                <span class="text-emerald-700">Resolved: ${resolvedCount}</span>
+              </div>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden flex">
+              <div class="bg-amber-400 h-full" style="width:${total ? Math.round((pendingCount / total) * 100) : 0}%"></div>
+              <div class="bg-blue-500 h-full" style="width:${total ? Math.round((reviewedCount / total) * 100) : 0}%"></div>
+              <div class="bg-emerald-500 h-full" style="width:${total ? Math.round((resolvedCount / total) * 100) : 0}%"></div>
+            </div>
+            ${topCategories.length ? `
+              <div class="flex flex-wrap gap-2 pt-0.5">
+                ${topCategories.map(t => `<span class="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-medium text-slate-600">${escapeHtml(t.cat)}: <strong class="text-slate-900">${t.count}</strong></span>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Filters -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex gap-1.5 flex-wrap">
+              ${['All', 'Pending', 'Reviewed', 'Resolved'].map(st => `
+                <button type="button" onclick="ui.adminFeedbackStatus='${st}'; renderApp();"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                    ui.adminFeedbackStatus === st ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }">${st}</button>
+              `).join('')}
+            </div>
+            <select aria-label="Filter feedback by category" onchange="ui.adminFeedbackCat=this.value; renderApp();" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold outline-none">
+              <option value="All" ${ui.adminFeedbackCat === 'All' ? 'selected' : ''}>All Categories</option>
+              ${FEEDBACK_CATEGORIES.map(c => `<option value="${escapeHtml(c)}" ${ui.adminFeedbackCat === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            </select>
+          </div>
+
+          <!-- Feedback Cards -->
+          <div class="space-y-3">
+            ${filtered.length ? filtered.map(f => `
+              <article class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1.5 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">${escapeHtml(f.category)}</span>
+                    ${getStatusBadge(f.status)}
+                    <span class="text-xs text-slate-400">• ${escapeHtml(f.createdAt)}</span>
+                  </div>
+                  <p class="text-sm text-slate-800 leading-relaxed">${escapeHtml(f.message)}</p>
+                  <p class="text-xs text-slate-500">Submitted by: <strong>${escapeHtml(f.author)}</strong></p>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${['Pending', 'Reviewed', 'Resolved'].map(st => `
+                    <button type="button" onclick="updateFeedbackStatus('${escapeHtml(f.id)}', '${st}')"
+                      class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                        f.status === st
+                          ? 'bg-orange-600 text-white border-orange-600'
+                          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                      }">${st}</button>
+                  `).join('')}
+                </div>
+              </article>
+            `).join('') : `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-400">No feedback matches your filter.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateFeedbackStatus(id, status) {
+      const f = db.feedbacks.find(x => x.id === id);
+      if (!f) return;
+      f.status = status;
+      saveState();
+      renderApp();
+      showToast(`Feedback marked as ${status}`);
+    }
+
+    // ---------- 6D. ADMIN POLL MANAGEMENT ----------
+    function renderAdminPolls() {
+      return `
+        <div class="space-y-6 animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="font-display text-2xl font-extrabold text-slate-900">Poll Management</h1>
+              <p class="text-sm text-slate-500">Create new food polls, edit options, and monitor live student voting.</p>
+            </div>
+            <button type="button" onclick="openPollModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold shadow-sm transition self-start sm:self-auto">
+              <i data-lucide="plus" class="w-4 h-4"></i> Create New Poll
+            </button>
+          </div>
+
+          ${db.polls.length ? `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              ${db.polls.map(poll => {
+                const totalVotes = poll.options.reduce((s, o) => s + o.votes, 0);
+                const maxVotes = Math.max(...poll.options.map(o => o.votes), 0);
+                return `
+                  <article class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold mb-1 ${
+                          poll.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'
+                        }">${poll.active ? 'Active Poll' : 'Closed'}</span>
+                        <h3 class="font-display font-bold text-base text-slate-900">${escapeHtml(poll.question)}</h3>
+                        <p class="text-xs text-slate-500">${totalVotes} total votes • ${escapeHtml(poll.createdAt)}</p>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" aria-label="Edit poll" onclick="openPollModal('${escapeHtml(poll.id)}')" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100" title="Edit Poll">
+                          <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" aria-label="${poll.active ? 'Close poll' : 'Reopen poll'}" onclick="togglePollActive('${escapeHtml(poll.id)}')" class="p-1.5 rounded-lg text-orange-600 hover:bg-orange-50" title="${poll.active ? 'Close Poll' : 'Reopen Poll'}">
+                          <i data-lucide="${poll.active ? 'pause-circle' : 'play-circle'}" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" aria-label="Delete poll" onclick="deletePoll('${escapeHtml(poll.id)}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50" title="Delete Poll">
+                          <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                      ${poll.options.map(opt => {
+                        const pct = totalVotes ? Math.round((opt.votes / totalVotes) * 100) : 0;
+                        const isLeader = totalVotes > 0 && opt.votes === maxVotes;
+                        return `
+                          <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                              <span class="text-slate-700 flex items-center gap-1">
+                                ${isLeader ? `<i data-lucide="crown" class="w-3.5 h-3.5 text-amber-500 shrink-0"></i>` : ''}
+                                <span>${escapeHtml(opt.text)}</span>
+                              </span>
+                              <span class="shrink-0 ${isLeader ? 'text-orange-600 font-bold' : 'text-slate-500'}">${opt.votes} (${pct}%)</span>
+                            </div>
+                            <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
+                              <div class="h-full rounded-full ${isLeader ? 'bg-orange-500' : 'bg-slate-400'}" style="width:${pct}%"></div>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          ` : `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-400">No polls yet. Click "Create New Poll" to launch one!</div>`}
+        </div>
+      `;
+    }
+
+    function openPollModal(pollId = '') {
+      const poll = pollId ? db.polls.find(p => p.id === pollId) : null;
+      const initialOpts = poll
+        ? poll.options.map(o => ({ id: o.id, text: o.text, votes: o.votes }))
+        : [{ id: '', text: '', votes: 0 }, { id: '', text: '', votes: 0 }];
+
+      openModal(`
+        <form onsubmit="savePollForm(event, '${escapeHtml(pollId)}')" class="p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xl font-bold text-slate-900">${poll ? 'Edit Poll' : 'Create New Mess Poll'}</h3>
+            <button type="button" aria-label="Close modal" onclick="forceCloseModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <div>
+            <label for="pm-question" class="block text-xs font-semibold text-slate-700 mb-1">Poll Question / Title</label>
+            <input id="pm-question" required value="${poll ? escapeHtml(poll.question) : ''}" placeholder="e.g., Special Dessert for Friday Dinner?"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-orange-500" />
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-700">Poll Options</span>
+              <button type="button" onclick="addPollOptionInput()" class="text-xs font-semibold text-orange-600 hover:underline">+ Add Option</button>
+            </div>
+            <div id="pm-options-list" class="space-y-2">
+              ${initialOpts.map((opt, i) => `
+                <div class="flex gap-2">
+                  <input type="text" required value="${escapeHtml(opt.text)}"
+                    data-opt-id="${escapeHtml(opt.id)}" data-votes="${opt.votes}"
+                    aria-label="Poll option ${i + 1}" placeholder="Option ${i + 1}"
+                    class="pm-opt-input flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-orange-500" />
+                  <button type="button" aria-label="Remove option"
+                    onclick="if(document.querySelectorAll('.pm-opt-input').length>2) this.parentElement.remove();"
+                    class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="forceCloseModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold">${poll ? 'Update Poll' : 'Launch Poll'}</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function addPollOptionInput() {
+      const wrap = document.getElementById('pm-options-list');
+      if (!wrap) return;
+      const div = document.createElement('div');
+      div.className = 'flex gap-2';
+      div.innerHTML = `
+        <input type="text" required value="" data-opt-id="" data-votes="0"
+          aria-label="New poll option" placeholder="New option"
+          class="pm-opt-input flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none focus:border-orange-500" />
+        <button type="button" aria-label="Remove option"
+          onclick="if(document.querySelectorAll('.pm-opt-input').length>2) this.parentElement.remove();"
+          class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+      `;
+      wrap.appendChild(div);
+      refreshIcons({ nodes: [div] });
+    }
+
+    function savePollForm(e, pollId) {
+      e.preventDefault();
+      const question = document.getElementById('pm-question').value.trim();
+      const inputs = [...document.querySelectorAll('.pm-opt-input')];
+      const parsedOpts = inputs
+        .map((inp, idx) => ({
+          id: inp.dataset.optId || ('o-' + Date.now() + '-' + idx),
+          text: inp.value.trim(),
+          votes: Math.max(0, parseInt(inp.dataset.votes || '0', 10) || 0)
+        }))
+        .filter(o => o.text.length > 0);
+
+      if (!question || parsedOpts.length < 2) {
+        showToast('Enter a question and at least 2 options.', 'error');
+        return;
+      }
+
+      if (pollId) {
+        const poll = db.polls.find(p => p.id === pollId);
+        if (poll) {
+          poll.question = question;
+          poll.options = parsedOpts;
+        }
+        showToast('Poll updated!');
+      } else {
+        db.polls.unshift({
+          id: 'p-' + Date.now(),
+          question,
+          active: true,
+          createdAt: 'Just now',
+          options: parsedOpts
+        });
+        showToast('New poll published to Student Portal!');
+      }
+      saveState();
+      forceCloseModal();
+      renderApp();
+    }
+
+    function togglePollActive(pollId) {
+      const p = db.polls.find(x => x.id === pollId);
+      if (!p) return;
+      p.active = !p.active;
+      saveState();
+      renderApp();
+      showToast(p.active ? 'Poll reopened' : 'Poll closed');
+    }
+
+    function deletePoll(pollId) {
+      db.polls = db.polls.filter(x => x.id !== pollId);
+      delete db.userPollVotes[pollId];
+      saveState();
+      renderApp();
+      showToast('Poll deleted', 'info');
+    }
+
+    function confirmResetDemoData() {
+      const hall = getCurrentHall();
+      openModal(`
+        <div class="p-6 space-y-4">
+          <h3 class="font-display text-lg font-bold text-slate-900">Reset ${escapeHtml(hall.name)} Data?</h3>
+          <p class="text-sm text-slate-600">This will restore the default ${escapeHtml(hall.name)} weekly menu, ratings, polls, and feedback entries in <code class="text-orange-600">localStorage</code>.</p>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="forceCloseModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Cancel</button>
+            <button type="button" onclick="resetDemoData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Reset Now</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function resetDemoData() {
+      const hall = getCurrentHall();
+      db = getDefaultDataForHall(currentHallId);
+      saveState();
+      forceCloseModal();
+      renderApp();
+      showToast(`${hall.name} demo data restored!`);
+    }
+
+    /* =========================================================================
+       7. MAIN RENDER LOOP & EVENT BINDINGS
+       ========================================================================= */
+    function renderApp() {
+      renderNavigation();
+      const container = document.getElementById('app-content');
+      if (!container) return;
+
+      if (ui.role === 'student') {
+        if (ui.studentTab === 'home') container.innerHTML = renderStudentHome();
+        else if (ui.studentTab === 'menu') container.innerHTML = renderStudentMenu();
+        else if (ui.studentTab === 'ratings') container.innerHTML = renderStudentRatings();
+        else if (ui.studentTab === 'community') container.innerHTML = renderStudentCommunity();
+      } else {
+        if (ui.adminTab === 'overview') container.innerHTML = renderAdminOverview();
+        else if (ui.adminTab === 'menu') container.innerHTML = renderAdminMenu();
+        else if (ui.adminTab === 'feedback') container.innerHTML = renderAdminFeedback();
+        else if (ui.adminTab === 'polls') container.innerHTML = renderAdminPolls();
+      }
+
+      refreshIcons();
+    }
+
+    // Live sync across two open browser tabs (e.g., Student tab + Admin tab)
+    window.addEventListener('storage', (e) => {
+      if (e.key === getHallStorageKey(currentHallId)) {
+        db = loadState(currentHallId);
+        renderApp();
+      } else if (e.key === SELECTED_HALL_KEY && e.newValue && HALLS.some(h => h.id === e.newValue)) {
+        currentHallId = e.newValue;
+        db = loadState(currentHallId);
+        renderApp();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') forceCloseModal();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
